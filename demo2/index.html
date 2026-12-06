@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SBG KART | Online Shopping for Plants, Electronics & Ornaments</title>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    },
+                    boxShadow: {
+                        'app-nav': '0 -4px 20px -2px rgba(29, 78, 216, 0.08)',
+                        'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+                        'card-hover': '0 12px 28px -4px rgba(29, 78, 216, 0.14)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+
+    <style>
+        /* Hide scrollbars for horizontal app chip scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth tap highlight removal for mobile app feel */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-600 selection:text-white pb-20 md:pb-0"
+      x-data="sbgKartApp()" x-init="init()">
+
+    <!-- ==================== DESKTOP TOP ANNOUNCEMENT BAR ==================== -->
+    <div class="hidden md:block bg-brand-900 text-white text-xs py-2 px-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-6">
+                <span class="flex items-center gap-1.5 font-medium text-brand-100">
+                    <i class="fa-solid fa-truck-fast text-brand-400"></i>
+                    Free Express Delivery on orders above ₹999
+                </span>
+                <span class="text-brand-400">|</span>
+                <span class="flex items-center gap-1.5 text-brand-100">
+                    <i class="fa-solid fa-tag text-amber-400"></i>
+                    Use code <strong class="text-white bg-brand-700 px-1.5 py-0.5 rounded">SBG10</strong> for Extra 10% Off
+                </span>
+            </div>
+            <div class="flex items-center space-x-5 text-brand-200">
+                <a href="#products-section" @click.prevent="activeTab = 'orders'; showToast('Track your orders in Account')" class="hover:text-white transition">Track Order</a>
+                <a href="https://sbgkart.com/" target="_blank" class="hover:text-white transition flex items-center gap-1">
+                    sbgkart.com <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STICKY HEADER (DESKTOP + MOBILE APP BAR) ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <!-- Top Row: Brand, Desktop Search, Action Icons -->
+            <div class="flex items-center justify-between h-14 md:h-20 gap-3">
+                
+                <!-- Brand Logo -->
+                <a href="#" @click.prevent="resetFilters()" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white shadow-md shadow-brand-600/25 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-bag-shopping text-base md:text-xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-extrabold text-lg md:text-2xl tracking-tight text-slate-900 leading-none">
+                            SBG <span class="text-brand-600">KART</span>
+                        </span>
+                        <span class="text-[10px] md:text-[11px] font-medium text-slate-500 tracking-wide mt-0.5">
+                            Plants • Electronics • Ornaments
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Live Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-6 relative">
+                    <div class="relative w-full">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text"
+                               x-model="searchQuery"
+                               placeholder="Search Monstera plants, ANC earbuds, gold jhumkas..."
+                               class="w-full pl-11 pr-10 py-2.5 bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-brand-500 rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10 transition-all">
+                        <button x-show="searchQuery.length > 0"
+                                @click="searchQuery = ''"
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-1.5 sm:gap-3">
+                    <!-- Mobile Notification Bell / Promo Trigger -->
+                    <button @click="applyPromoCode('SBG10'); showToast('Coupon SBG10 applied to your cart!')"
+                            class="md:hidden relative p-2.5 rounded-full bg-brand-50 text-brand-700 active:scale-95 transition"
+                            aria-label="Offers">
+                        <i class="fa-solid fa-bolt text-sm"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 rounded-full"></span>
+                    </button>
+
+                    <!-- Desktop Wishlist Button -->
+                    <button @click="isWishlistOpen = true"
+                            class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-full hover:bg-brand-50 text-slate-700 hover:text-brand-700 transition relative">
+                        <div class="relative">
+                            <i class="fa-regular fa-heart text-lg"></i>
+                            <span x-show="wishlist.length > 0"
+                                  x-text="wishlist.length"
+                                  class="absolute -top-2 -right-2.5 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center"></span>
+                        </div>
+                        <span class="text-sm font-medium">Wishlist</span>
+                    </button>
+
+                    <!-- Desktop & Mobile Cart Trigger -->
+                    <button @click="isCartOpen = true"
+                            class="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-3.5 py-2 md:px-4 md:py-2.5 rounded-full shadow-md shadow-brand-600/20 transition">
+                        <div class="relative">
+                            <i class="fa-solid fa-cart-shopping text-sm md:text-base"></i>
+                            <span x-text="cartTotalCount"
+                                  class="absolute -top-2.5 -right-2.5 bg-amber-400 text-slate-950 text-[10px] font-extrabold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-sm"></span>
+                        </div>
+                        <span class="hidden sm:inline text-sm font-semibold" x-text="'₹' + cartSubtotal.toLocaleString('en-IN')"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile App-Style Search Bar Row -->
+            <div class="md:hidden pb-2.5">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-600 text-xs"></i>
+                    <input type="text"
+                           x-model="searchQuery"
+                           placeholder="Search plants, gadgets & ornaments..."
+                           class="w-full pl-9 pr-9 py-2 bg-slate-100 focus:bg-white border border-slate-200/70 focus:border-brand-500 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none transition">
+                    <button x-show="searchQuery.length > 0"
+                            @click="searchQuery = ''"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <i class="fa-solid fa-circle-xmark text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Category Mega-Pills Bar -->
+            <nav class="hidden md:flex items-center justify-between py-2.5 border-t border-slate-100 text-sm">
+                <div class="flex items-center gap-2">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button @click="selectedCategory = cat.id; scrollToProducts()"
+                                :class="selectedCategory === cat.id 
+                                    ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' 
+                                    : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'"
+                                class="px-4 py-1.5 rounded-full font-medium transition-all flex items-center gap-2">
+                            <i :class="cat.icon" class="text-xs"></i>
+                            <span x-text="cat.name"></span>
+                        </button>
+                    </template>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-medium text-slate-500">
+                    <span class="flex items-center gap-1.5 text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-seedling"></i> Live Healthy Plants
+                    </span>
+                    <span class="flex items-center gap-1.5 text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-shield-halved"></i> 1-Yr Gadget Warranty
+                    </span>
+                    <span class="flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-gem"></i> Hallmarked Ornaments
+                    </span>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Mobile App Horizontal Category Chips -->
+        <div class="md:hidden bg-white border-t border-slate-100 px-3 py-2 overflow-x-auto no-scrollbar flex items-center gap-2">
+            <template x-for="cat in categories" :key="cat.id">
+                <button @click="selectedCategory = cat.id"
+                        :class="selectedCategory === cat.id 
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-brand-600/20' 
+                            : 'bg-slate-50 text-slate-600 border-slate-200/80'"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95">
+                    <i :class="cat.icon" class="text-[11px]"></i>
+                    <span x-text="cat.shortName"></span>
+                </button>
+            </template>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 md:pt-7">
+
+        <!-- HERO BANNER (Responsive: Compact App Banner on Mobile, Rich Split Hero on Desktop) -->
+        <section x-show="!searchQuery && selectedCategory === 'All'" x-transition class="mb-6 md:mb-10">
+            <div class="relative overflow-hidden rounded-2xl md:rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 text-white shadow-xl shadow-brand-900/15">
+                <!-- Decorative Background Circles -->
+                <div class="absolute -top-24 -right-24 w-72 h-72 md:w-96 md:h-96 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-brand-400/20 blur-xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 p-5 sm:p-8 md:p-12 items-center">
+                    <!-- Hero Left Text -->
+                    <div class="lg:col-span-7 space-y-3 md:space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold text-brand-50">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            SBG KART MEGA FESTIVAL SALE • UP TO 45% OFF
+                        </div>
+                        
+                        <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-tight tracking-tight">
+                            Curated Living: <br class="hidden sm:inline">
+                            <span class="text-brand-200">Lush Plants, Smart Tech & Fine Ornaments.</span>
+                        </h1>
+                        
+                        <p class="text-xs sm:text-base text-brand-100 max-w-xl leading-relaxed">
+                            Transform your space with air-purifying indoor greens, upgrade your daily hustle with flagship gadgets, and shine with handcrafted festive jewelry.
+                        </p>
+
+                        <div class="pt-1 flex flex-wrap items-center gap-3">
+                            <button @click="scrollToProducts()"
+                                    class="px-5 py-2.5 md:px-7 md:py-3.5 rounded-xl bg-white text-brand-800 hover:bg-brand-50 font-bold text-xs sm:text-sm shadow-lg shadow-brand-950/20 active:scale-95 transition flex items-center gap-2">
+                                Explore Store <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button @click="applyPromoCode('SBG10'); showToast('Promo code SBG10 copied & applied!')"
+                                    class="px-4 py-2.5 md:px-5 md:py-3.5 rounded-xl bg-brand-800/60 hover:bg-brand-800 border border-white/25 text-white font-semibold text-xs sm:text-sm backdrop-blur-sm active:scale-95 transition flex items-center gap-2">
+                                <i class="fa-solid fa-ticket text-amber-300"></i> Claim 10% Off: SBG10
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hero Right 3-Category Showcase Cards (Desktop & Tablet) -->
+                    <div class="lg:col-span-5 grid grid-cols-3 lg:grid-cols-1 gap-2.5 sm:gap-3.5">
+                        <!-- Plants Card -->
+                        <div @click="selectedCategory = 'Plants'; scrollToProducts()"
+                             class="cursor-pointer group bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 sm:p-3.5 flex flex-col lg:flex-row items-center gap-3 transition-all">
+                            <img src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=200&q=80"
+                                 onerror="this.src='https://placehold.co/200x200/1d4ed8/ffffff?text=Plants'"
+                                 alt="Indoor Plants"
+                                 class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0 shadow-md group-hover:scale-105 transition">
+                            <div class="text-center lg:text-left flex-1 min-w-0">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Starting ₹349</span>
+                                <h3 class="font-bold text-xs sm:text-sm text-white truncate">Indoor & Bonsai Plants</h3>
+                                <p class="hidden lg:block text-xs text-brand-100 truncate">Self-watering pots & air purifiers</p>
+                            </div>
+                            <i class="hidden lg:block fa-solid fa-chevron-right text-brand-200 group-hover:translate-x-1 transition"></i>
+                        </div>
+
+                        <!-- Electronics Card -->
+                        <div @click="selectedCategory = 'Electronics'; scrollToProducts()"
+                             class="cursor-pointer group bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 sm:p-3.5 flex flex-col lg:flex-row items-center gap-3 transition-all">
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=200&q=80"
+                                 onerror="this.src='https://placehold.co/200x200/1d4ed8/ffffff?text=Tech'"
+                                 alt="Electronics"
+                                 class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0 shadow-md group-hover:scale-105 transition">
+                            <div class="text-center lg:text-left flex-1 min-w-0">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300 block">Up to 45% Off</span>
+                                <h3 class="font-bold text-xs sm:text-sm text-white truncate">Smart Electronics</h3>
+                                <p class="hidden lg:block text-xs text-brand-100 truncate">ANC Audio, Smartwatches & RGB Gear</p>
+                            </div>
+                            <i class="hidden lg:block fa-solid fa-chevron-right text-brand-200 group-hover:translate-x-1 transition"></i>
+                        </div>
+
+                        <!-- Ornaments Card -->
+                        <div @click="selectedCategory = 'Ornaments'; scrollToProducts()"
+                             class="cursor-pointer group bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 sm:p-3.5 flex flex-col lg:flex-row items-center gap-3 transition-all">
+                            <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=200&q=80"
+                                 onerror="this.src='https://placehold.co/200x200/1d4ed8/ffffff?text=Jewelry'"
+                                 alt="Ornaments"
+                                 class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0 shadow-md group-hover:scale-105 transition">
+                            <div class="text-center lg:text-left flex-1 min-w-0">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">Festive Edit</span>
+                                <h3 class="font-bold text-xs sm:text-sm text-white truncate">Designer Ornaments</h3>
+                                <p class="hidden lg:block text-xs text-brand-100 truncate">22K Gold-Plated, Silver & Rose-Gold</p>
+                            </div>
+                            <i class="hidden lg:block fa-solid fa-chevron-right text-brand-200 group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PRODUCT CATALOG SECTION ==================== -->
+        <section id="products-section" class="mb-12">
+            <!-- Section Header & Sort Controls -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display font-bold text-lg sm:text-2xl text-slate-900" x-text="sectionTitle"></h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 text-xs font-bold"
+                              x-text="filteredProducts.length + ' items'"></span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5" x-show="searchQuery">
+                        Showing search results for "<span class="font-semibold text-brand-600" x-text="searchQuery"></span>"
+                    </p>
+                </div>
+
+                <!-- Sort & Quick Filter Bar -->
+                <div class="flex items-center justify-between sm:justify-end gap-2.5">
+                    <button x-show="selectedCategory !== 'All' || searchQuery !== ''"
+                            @click="resetFilters()"
+                            class="text-xs font-semibold text-brand-600 hover:text-brand-800 px-3 py-2 rounded-xl bg-brand-50 transition">
+                        Clear Filters
+                    </button>
+
+                    <div class="relative">
+                        <select x-model="sortBy"
+                                aria-label="Sort products"
+                                class="appearance-none bg-white border border-slate-200 hover:border-brand-400 rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 cursor-pointer shadow-sm">
+                            <option value="featured">Sort: Featured</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="rating">Top Rated</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State when no products match -->
+            <div x-show="filteredProducts.length === 0" x-cloak
+                 class="bg-white rounded-3xl border border-slate-200/80 p-10 text-center max-w-md mx-auto my-8 shadow-sm">
+                <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900">No matching items found</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-5">Try searching with different keywords or browse all categories on SBG KART.</p>
+                <button @click="resetFilters()"
+                        class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
+                    View All Products
+                </button>
+            </div>
+
+            <!-- PRODUCT GRID (2 Columns on Mobile App, 3 on Tablet, 4 on Desktop) -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+                <template x-for="product in filteredProducts" :key="product.id">
+                    <article class="group bg-white rounded-2xl border border-slate-200/75 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all duration-300 flex flex-col">
+                        
+                        <!-- Product Image Container -->
+                        <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                            <img :src="product.image"
+                                 :alt="product.name"
+                                 @click="openQuickView(product)"
+                                 onerror="this.src='https://placehold.co/500x500/eff6ff/1d4ed8?text=SBG+KART'"
+                                 class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500">
+
+                            <!-- Top-Left Discount & Category Badges -->
+                            <div class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 pointer-events-none">
+                                <span x-show="product.discount > 0"
+                                      x-text="'-' + product.discount + '%'"
+                                      class="px-2 py-0.5 rounded-lg bg-brand-600 text-white text-[10px] sm:text-xs font-bold shadow-sm"></span>
+                                <span x-show="product.badge"
+                                      x-text="product.badge"
+                                      class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow-sm"></span>
+                            </div>
+
+                            <!-- Top-Right Wishlist Heart Button -->
+                            <button @click.stop="toggleWishlist(product)"
+                                    :aria-label="'Save ' + product.name + ' to wishlist'"
+                                    class="absolute top-2.5 right-2.5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-sm flex items-center justify-center transition active:scale-90">
+                                <i :class="isInWishlist(product.id) ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-600 hover:text-rose-500'"
+                                   class="text-xs sm:text-sm"></i>
+                            </button>
+
+                            <!-- Desktop Hover Quick View Pill -->
+                            <button @click="openQuickView(product)"
+                                    class="hidden md:flex items-center gap-1.5 absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/85 hover:bg-brand-600 text-white text-xs font-semibold backdrop-blur-md opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 shadow-lg">
+                                <i class="fa-regular fa-eye"></i> Quick View
+                            </button>
+                        </div>
+
+                        <!-- Product Details Body -->
+                        <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <!-- Category Tag & Rating -->
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <span :class="{
+                                            'text-emerald-700 bg-emerald-50': product.category === 'Plants',
+                                            'text-brand-700 bg-brand-50': product.category === 'Electronics',
+                                            'text-amber-700 bg-amber-50': product.category === 'Ornaments'
+                                          }"
+                                          class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
+                                          x-text="product.category"></span>
+                                    
+                                    <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-700">
+                                        <i class="fa-solid fa-star text-amber-400 text-[10px]"></i>
+                                        <span x-text="product.rating"></span>
+                                        <span class="hidden sm:inline text-slate-400 font-normal" x-text="'(' + product.reviews + ')'"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Product Title -->
+                                <h3 @click="openQuickView(product)"
+                                    x-text="product.name"
+                                    class="font-semibold text-xs sm:text-sm md:text-[15px] text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-2 cursor-pointer leading-snug"></h3>
+                            </div>
+
+                            <!-- Price & Add Action -->
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="flex flex-col">
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="font-display font-extrabold text-sm sm:text-base md:text-lg text-slate-900"
+                                              x-text="'₹' + product.price.toLocaleString('en-IN')"></span>
+                                        <span x-show="product.originalPrice > product.price"
+                                              x-text="'₹' + product.originalPrice.toLocaleString('en-IN')"
+                                              class="text-[10px] sm:text-xs text-slate-400 line-through"></span>
+                                    </div>
+                                    <span class="text-[10px] text-emerald-600 font-medium hidden sm:inline">In Stock</span>
+                                </div>
+
+                                <!-- Mobile Compact "+" App Button -->
+                                <button @click="addToCart(product)"
+                                        class="md:hidden w-8 h-8 rounded-xl bg-brand-600 active:bg-brand-800 text-white flex items-center justify-center shadow-sm shadow-brand-600/25 active:scale-90 transition"
+                                        aria-label="Add to cart">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+
+                                <!-- Desktop Full "Add to Cart" Button -->
+                                <button @click="addToCart(product)"
+                                        class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-semibold text-xs transition-all active:scale-95">
+                                    <i class="fa-solid fa-cart-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </template>
+            </div>
+        </section>
+
+        <!-- ==================== CURATED BENTO PROMO SECTION ==================== -->
+        <section class="mb-12 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div @click="selectedCategory = 'Plants'; scrollToProducts()"
+                 class="cursor-pointer rounded-2xl p-6 bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-between overflow-hidden relative group shadow-md">
+                <div class="relative z-10 max-w-[65%]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Eco Living</span>
+                    <h3 class="font-display font-bold text-lg sm:text-xl mt-1">Air-Purifying Desk Greens</h3>
+                    <p class="text-xs text-emerald-100 mt-1">Delivered safely in custom ventilated boxes.</p>
+                    <span class="inline-flex items-center gap-1 text-xs font-bold mt-3 bg-white/20 px-3 py-1.5 rounded-lg group-hover:bg-white group-hover:text-emerald-800 transition">
+                        Shop Plants <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+                <i class="fa-solid fa-leaf text-7xl text-white/15 absolute -right-2 -bottom-2 group-hover:scale-110 transition-transform"></i>
+            </div>
+
+            <div @click="selectedCategory = 'Electronics'; scrollToProducts()"
+                 class="cursor-pointer rounded-2xl p-6 bg-gradient-to-br from-brand-700 to-indigo-900 text-white flex items-center justify-between overflow-hidden relative group shadow-md">
+                <div class="relative z-10 max-w-[65%]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-brand-200">Next-Gen Gear</span>
+                    <h3 class="font-display font-bold text-lg sm:text-xl mt-1">Smart Audio & Wearables</h3>
+                    <p class="text-xs text-brand-100 mt-1">100% genuine gadgets with brand warranty.</p>
+                    <span class="inline-flex items-center gap-1 text-xs font-bold mt-3 bg-white/20 px-3 py-1.5 rounded-lg group-hover:bg-white group-hover:text-brand-800 transition">
+                        Shop Tech <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+                <i class="fa-solid fa-headphones text-7xl text-white/15 absolute -right-2 -bottom-2 group-hover:scale-110 transition-transform"></i>
+            </div>
+
+            <div @click="selectedCategory = 'Ornaments'; scrollToProducts()"
+                 class="cursor-pointer rounded-2xl p-6 bg-gradient-to-br from-amber-600 to-orange-800 text-white flex items-center justify-between overflow-hidden relative group shadow-md">
+                <div class="relative z-10 max-w-[65%]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-200">Timeless Craft</span>
+                    <h3 class="font-display font-bold text-lg sm:text-xl mt-1">Handcrafted Ornaments</h3>
+                    <p class="text-xs text-amber-100 mt-1">Anti-tarnish gold-plated & sterling silver.</p>
+                    <span class="inline-flex items-center gap-1 text-xs font-bold mt-3 bg-white/20 px-3 py-1.5 rounded-lg group-hover:bg-white group-hover:text-amber-800 transition">
+                        Shop Jewelry <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+                <i class="fa-solid fa-gem text-7xl text-white/15 absolute -right-2 -bottom-2 group-hover:scale-110 transition-transform"></i>
+            </div>
+        </section>
+
+        <!-- ==================== TRUST BADGES STRIP ==================== -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 mb-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">Free Shipping</h4>
+                    <p class="text-[11px] text-slate-500">On orders above ₹999</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">Safe Plant Transit</h4>
+                    <p class="text-[11px] text-slate-500">Damage-free guarantee</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">7-Day Easy Returns</h4>
+                    <p class="text-[11px] text-slate-500">Hassle-free replacement</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">100% Secure Pay</h4>
+                    <p class="text-[11px] text-slate-500">UPI, Cards & NetBanking</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== DESKTOP MULTI-COLUMN FOOTER ==================== -->
+    <footer class="hidden md:block bg-slate-900 text-slate-300 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-slate-800">
+            <div class="space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-xl text-white">SBG <span class="text-brand-400">KART</span></span>
+                </div>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Your trusted online destination for lush indoor plants, smart electronics, and exquisite handcrafted ornaments delivered across India.
+                </p>
+                <div class="flex items-center gap-3 pt-1">
+                    <a href="https://sbgkart.com/" target="_blank" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-brand-600 text-white flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://sbgkart.com/" target="_blank" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-brand-600 text-white flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://sbgkart.com/" target="_blank" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-brand-600 text-white flex items-center justify-center transition"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-display font-bold text-white mb-4">Shop Categories</h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="#products-section" @click.prevent="selectedCategory = 'Plants'; scrollToProducts()" class="hover:text-brand-400 transition">Indoor & Bonsai Plants</a></li>
+                    <li><a href="#products-section" @click.prevent="selectedCategory = 'Electronics'; scrollToProducts()" class="hover:text-brand-400 transition">Smart Electronics & Audio</a></li>
+                    <li><a href="#products-section" @click.prevent="selectedCategory = 'Ornaments'; scrollToProducts()" class="hover:text-brand-400 transition">Gold-Plated & Silver Ornaments</a></li>
+                    <li><a href="#products-section" @click.prevent="selectedCategory = 'All'; scrollToProducts()" class="hover:text-brand-400 transition">New Arrivals</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-display font-bold text-white mb-4">Customer Care</h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><button @click="isAccountOpen = true" class="hover:text-brand-400 transition">My Orders & Tracking</button></li>
+                    <li><button @click="isWishlistOpen = true" class="hover:text-brand-400 transition">Saved Wishlist</button></li>
+                    <li><a href="https://sbgkart.com/" target="_blank" class="hover:text-brand-400 transition">Shipping & Plant Care Guide</a></li>
+                    <li><a href="https://sbgkart.com/" target="_blank" class="hover:text-brand-400 transition">Return & Warranty Policy</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-display font-bold text-white mb-4">Get Exclusive Deals</h4>
+                <p class="text-sm text-slate-400 mb-3">Subscribe for 10% off your first SBG KART order.</p>
+                <form @submit.prevent="showToast('Subscribed! Use code SBG10 at checkout.')" class="flex gap-2">
+                    <input type="email" required placeholder="Enter your email"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-brand-500">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm shrink-0 transition">
+                        Join
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 pt-6 flex justify-between items-center text-xs text-slate-500">
+            <p>© 2026 SBG KART (sbgkart.com). All rights reserved.</p>
+            <div class="flex items-center gap-3 text-slate-400 text-base">
+                <i class="fa-brands fa-cc-visa"></i>
+                <i class="fa-brands fa-cc-mastercard"></i>
+                <i class="fa-solid fa-building-columns"></i>
+                <span class="text-xs font-semibold bg-slate-800 px-2 py-0.5 rounded">UPI</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MOBILE NATIVE APP BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-app-nav px-2 py-1.5">
+        <div class="grid grid-cols-5 items-center">
+            <!-- Home -->
+            <button @click="resetFilters(); window.scrollTo({top: 0, behavior: 'smooth'})"
+                    :class="!isCartOpen && !isWishlistOpen && !isAccountOpen && selectedCategory === 'All' ? 'text-brand-600' : 'text-slate-400'"
+                    class="flex flex-col items-center justify-center py-1 gap-0.5 transition">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+
+            <!-- Categories -->
+            <button @click="scrollToProducts()"
+                    :class="selectedCategory !== 'All' && !isCartOpen && !isWishlistOpen ? 'text-brand-600' : 'text-slate-400'"
+                    class="flex flex-col items-center justify-center py-1 gap-0.5 transition">
+                <i class="fa-solid fa-grid-2 text-base fa-border-all"></i>
+                <span class="text-[10px] font-semibold">Explore</span>
+            </button>
+
+            <!-- Wishlist -->
+            <button @click="isWishlistOpen = true"
+                    :class="isWishlistOpen ? 'text-brand-600' : 'text-slate-400'"
+                    class="relative flex flex-col items-center justify-center py-1 gap-0.5 transition">
+                <div class="relative">
+                    <i class="fa-solid fa-heart text-base"></i>
+                    <span x-show="wishlist.length > 0"
+                          x-text="wishlist.length"
+                          class="absolute -top-1.5 -right-2 bg-rose-500 text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center"></span>
+                </div>
+                <span class="text-[10px] font-semibold">Saved</span>
+            </button>
+
+            <!-- Cart -->
+            <button @click="isCartOpen = true"
+                    :class="isCartOpen ? 'text-brand-600' : 'text-slate-400'"
+                    class="relative flex flex-col items-center justify-center py-1 gap-0.5 transition">
+                <div class="relative">
+                    <i class="fa-solid fa-bag-shopping text-base"></i>
+                    <span x-show="cartTotalCount > 0"
+                          x-text="cartTotalCount"
+                          class="absolute -top-1.5 -right-2 bg-brand-600 text-white text-[9px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center"></span>
+                </div>
+                <span class="text-[10px] font-semibold">Cart</span>
+            </button>
+
+            <!-- Account / Orders -->
+            <button @click="isAccountOpen = true"
+                    :class="isAccountOpen ? 'text-brand-600' : 'text-slate-400'"
+                    class="flex flex-col items-center justify-center py-1 gap-0.5 transition">
+                <i class="fa-solid fa-user text-base"></i>
+                <span class="text-[10px] font-semibold">Account</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== QUICK VIEW MODAL (Bottom Sheet on Mobile, Centered on Desktop) ==================== -->
+    <div x-show="quickViewProduct" x-cloak
+         class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 md:p-4"
+         x-transition.opacity>
+        <div @click.outside="quickViewProduct = null"
+             x-show="quickViewProduct"
+             x-transition:enter="transition ease-out duration-250"
+             x-transition:enter-start="translate-y-full md:translate-y-4 md:scale-95 opacity-0"
+             x-transition:enter-end="translate-y-0 md:scale-100 opacity-100"
+             class="bg-white w-full max-w-2xl rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+            
+            <!-- Mobile Drag Pill -->
+            <div class="md:hidden pt-2.5 pb-1 flex justify-center">
+                <div class="w-10 h-1 rounded-full bg-slate-300"></div>
+            </div>
+
+            <template x-if="quickViewProduct">
+                <div class="overflow-y-auto p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+                    <!-- Close Button -->
+                    <button @click="quickViewProduct = null"
+                            class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                    <!-- Product Image -->
+                    <div class="aspect-square rounded-2xl bg-slate-100 overflow-hidden">
+                        <img :src="quickViewProduct.image"
+                             :alt="quickViewProduct.name"
+                             onerror="this.src='https://placehold.co/500x500/eff6ff/1d4ed8?text=SBG+KART'"
+                             class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-xs font-bold uppercase"
+                                      x-text="quickViewProduct.category"></span>
+                                <span class="text-xs font-semibold text-amber-500 flex items-center gap-1">
+                                    <i class="fa-solid fa-star"></i>
+                                    <span class="text-slate-700" x-text="quickViewProduct.rating + ' (' + quickViewProduct.reviews + ' reviews)'"></span>
+                                </span>
+                            </div>
+
+                            <h3 class="font-display font-bold text-xl text-slate-900 leading-snug"
+                                x-text="quickViewProduct.name"></h3>
+
+                            <div class="flex items-baseline gap-2.5 mt-3">
+                                <span class="font-display font-extrabold text-2xl text-brand-700"
+                                      x-text="'₹' + quickViewProduct.price.toLocaleString('en-IN')"></span>
+                                <span x-show="quickViewProduct.originalPrice > quickViewProduct.price"
+                                      x-text="'₹' + quickViewProduct.originalPrice.toLocaleString('en-IN')"
+                                      class="text-sm text-slate-400 line-through"></span>
+                                <span x-show="quickViewProduct.discount > 0"
+                                      x-text="quickViewProduct.discount + '% OFF'"
+                                      class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded"></span>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed"
+                               x-text="quickViewProduct.description"></p>
+
+                            <!-- Variant Selector -->
+                            <div class="mt-4" x-show="quickViewProduct.variants && quickViewProduct.variants.length">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Select Option</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <template x-for="variant in quickViewProduct.variants" :key="variant">
+                                        <button @click="selectedVariant = variant"
+                                                :class="selectedVariant === variant 
+                                                    ? 'border-brand-600 bg-brand-50 text-brand-700 font-bold' 
+                                                    : 'border-slate-200 text-slate-600 hover:border-slate-300'"
+                                                class="px-3 py-1.5 rounded-xl border text-xs transition"
+                                                x-text="variant"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-3">
+                            <button @click="addToCart(quickViewProduct, selectedVariant); quickViewProduct = null"
+                                    class="flex-1 py-3 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 active:scale-95 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                            </button>
+                            <button @click="toggleWishlist(quickViewProduct)"
+                                    class="w-12 h-12 rounded-xl border border-slate-200 hover:border-rose-300 flex items-center justify-center transition">
+                                <i :class="isInWishlist(quickViewProduct.id) ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-600'"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER / BOTTOM-SHEET SHOPPING CART DRAWER ==================== -->
+    <div x-show="isCartOpen" x-cloak
+         class="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-slate-950/60 backdrop-blur-xs"
+         x-transition.opacity>
+        <div @click.outside="isCartOpen = false"
+             x-show="isCartOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="translate-y-full md:translate-y-0 md:translate-x-full"
+             x-transition:enter-end="translate-y-0 md:translate-x-0"
+             class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-none h-[88vh] md:h-full flex flex-col shadow-2xl">
+
+            <!-- Cart Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Your SBG KART</h3>
+                        <p class="text-xs text-slate-500" x-text="cartTotalCount + ' item(s) selected'"></p>
+                    </div>
+                </div>
+                <button @click="isCartOpen = false"
+                        class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Free Shipping Progress Bar -->
+            <div class="px-4 sm:px-5 py-3 bg-brand-50/80 border-b border-brand-100">
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span x-show="cartSubtotal >= 999" class="text-emerald-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> You unlocked FREE Express Shipping!
+                    </span>
+                    <span x-show="cartSubtotal < 999" class="text-brand-800">
+                        Add <strong x-text="'₹' + (999 - cartSubtotal).toLocaleString('en-IN')"></strong> more for FREE Shipping
+                    </span>
+                    <span class="text-brand-700" x-text="Math.min(100, Math.round((cartSubtotal / 999) * 100)) + '%'"></span>
+                </div>
+                <div class="w-full h-2 bg-brand-200/70 rounded-full overflow-hidden">
+                    <div class="h-full bg-brand-600 rounded-full transition-all duration-300"
+                         :style="'width: ' + Math.min(100, (cartSubtotal / 999) * 100) + '%'"></div>
+                </div>
+            </div>
+
+            <!-- Cart Items List -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
+                <template x-if="cart.length === 0">
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid fa-cart-arrow-down"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800">Your cart is empty</h4>
+                        <p class="text-xs text-slate-500 mt-1 mb-5">Discover indoor plants, smart gadgets & ornaments.</p>
+                        <button @click="isCartOpen = false"
+                                class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 transition">
+                            Start Shopping
+                        </button>
+                    </div>
+                </template>
+
+                <template x-for="item in cart" :key="item.cartKey">
+                    <div class="flex gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/60">
+                        <img :src="item.image"
+                             :alt="item.name"
+                             onerror="this.src='https://placehold.co/150x150/eff6ff/1d4ed8?text=SBG'"
+                             class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 bg-white">
+                        
+                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="font-semibold text-xs sm:text-sm text-slate-900 line-clamp-1" x-text="item.name"></h4>
+                                    <button @click="removeFromCart(item.cartKey)"
+                                            class="text-slate-400 hover:text-rose-500 text-xs p-0.5">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                                <span x-show="item.variant"
+                                      x-text="item.variant"
+                                      class="inline-block text-[10px] font-medium text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200/70 mt-1"></span>
+                            </div>
+
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="font-display font-bold text-sm text-brand-700"
+                                      x-text="'₹' + (item.price * item.qty).toLocaleString('en-IN')"></span>
+
+                                <!-- Quantity Controls -->
+                                <div class="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden">
+                                    <button @click="updateQty(item.cartKey, -1)"
+                                            class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-xs">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </button>
+                                    <span class="px-2.5 text-xs font-bold text-slate-800" x-text="item.qty"></span>
+                                    <button @click="updateQty(item.cartKey, 1)"
+                                            class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-xs">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Cart Footer & Checkout -->
+            <div x-show="cart.length > 0" class="p-4 sm:p-5 border-t border-slate-200 bg-slate-50/80 space-y-3">
+                <!-- Promo Code Input -->
+                <div class="flex gap-2">
+                    <input type="text"
+                           x-model="promoInput"
+                           placeholder="Promo code (try SBG10)"
+                           class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs uppercase font-semibold focus:outline-none focus:border-brand-500">
+                    <button @click="applyPromoCode(promoInput)"
+                            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-bold transition">
+                        Apply
+                    </button>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <span class="font-semibold" x-text="'₹' + cartSubtotal.toLocaleString('en-IN')"></span>
+                    </div>
+                    <div x-show="discountAmount > 0" class="flex justify-between text-emerald-600 font-semibold">
+                        <span>Discount (SBG10 - 10%)</span>
+                        <span x-text="'-₹' + discountAmount.toLocaleString('en-IN')"></span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Delivery</span>
+                        <span class="font-semibold" x-text="shippingCost === 0 ? 'FREE' : '₹' + shippingCost"></span>
+                    </div>
+                    <div class="flex justify-between text-sm sm:text-base font-display font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                        <span>Total Payable</span>
+                        <span class="text-brand-700" x-text="'₹' + cartFinalTotal.toLocaleString('en-IN')"></span>
+                    </div>
+                </div>
+
+                <button @click="placeOrder()"
+                        class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 active:scale-98 transition flex items-center justify-center gap-2">
+                    <span>Proceed to Checkout</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WISHLIST DRAWER ==================== -->
+    <div x-show="isWishlistOpen" x-cloak
+         class="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-slate-950/60 backdrop-blur-xs"
+         x-transition.opacity>
+        <div @click.outside="isWishlistOpen = false"
+             x-show="isWishlistOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="translate-y-full md:translate-y-0 md:translate-x-full"
+             x-transition:enter-end="translate-y-0 md:translate-x-0"
+             class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-none h-[80vh] md:h-full flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Saved Wishlist</h3>
+                        <p class="text-xs text-slate-500" x-text="wishlist.length + ' saved item(s)'"></p>
+                    </div>
+                </div>
+                <button @click="isWishlistOpen = false" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-3">
+                <template x-if="wishlist.length === 0">
+                    <div class="text-center py-12">
+                        <i class="fa-regular fa-heart text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-sm font-semibold text-slate-700">No saved items yet</p>
+                        <p class="text-xs text-slate-500 mt-1">Tap the heart icon on any product to save it here.</p>
+                    </div>
+                </template>
+
+                <template x-for="item in wishlist" :key="item.id">
+                    <div class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200/80">
+                        <img :src="item.image" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-semibold text-xs sm:text-sm text-slate-900 truncate" x-text="item.name"></h4>
+                            <p class="font-bold text-sm text-brand-700 mt-0.5" x-text="'₹' + item.price.toLocaleString('en-IN')"></p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button @click="addToCart(item); isWishlistOpen = false; isCartOpen = true"
+                                        class="px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-semibold">
+                                    Move to Cart
+                                </button>
+                                <button @click="toggleWishlist(item)" class="text-xs text-slate-400 hover:text-rose-500">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ACCOUNT & ORDER HISTORY MODAL ==================== -->
+    <div x-show="isAccountOpen" x-cloak
+         class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 md:p-4"
+         x-transition.opacity>
+        <div @click.outside="isAccountOpen = false"
+             class="bg-white w-full max-w-md rounded-t-3xl md:rounded-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-brand-600 text-white font-display font-bold flex items-center justify-center text-lg">
+                        SK
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900">SBG KART Member</h3>
+                        <p class="text-xs text-slate-500">Kochi, Kerala • Express Delivery Active</p>
+                    </div>
+                </div>
+                <button @click="isAccountOpen = false" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Recent Orders</h4>
+            <template x-if="orders.length === 0">
+                <div class="p-6 rounded-2xl bg-slate-50 text-center text-xs text-slate-500">
+                    No orders placed yet. Checkout from your cart to see live order tracking here!
+                </div>
+            </template>
+            <div class="space-y-3">
+                <template x-for="order in orders" :key="order.id">
+                    <div class="p-4 rounded-2xl border border-brand-100 bg-brand-50/40">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-xs text-brand-800" x-text="'Order #' + order.id"></span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Confirmed</span>
+                        </div>
+                        <p class="text-xs text-slate-600" x-text="order.itemsCount + ' item(s) • Paid ₹' + order.total.toLocaleString('en-IN')"></p>
+                        <p class="text-[11px] text-slate-400 mt-1" x-text="order.date"></p>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FLOATING TOAST NOTIFICATION ==================== -->
+    <div x-show="toastMessage" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-4"
+         class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium max-w-[90vw]">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span x-text="toastMessage" class="truncate"></span>
+    </div>
+
+    <!-- ==================== ALPINE.JS APPLICATION STATE & LOGIC ==================== -->
+    <script>
+        function sbgKartApp() {
+            return {
+                searchQuery: '',
+                selectedCategory: 'All',
+                sortBy: 'featured',
+                isCartOpen: false,
+                isWishlistOpen: false,
+                isAccountOpen: false,
+                quickViewProduct: null,
+                selectedVariant: '',
+                promoInput: '',
+                appliedPromo: '',
+                toastMessage: '',
+                toastTimeout: null,
+
+                categories: [
+                    { id: 'All', name: 'All Products', shortName: 'All', icon: 'fa-solid fa-sparkles' },
+                    { id: 'Plants', name: 'Indoor Plants', shortName: 'Plants', icon: 'fa-solid fa-seedling' },
+                    { id: 'Electronics', name: 'Electronics', shortName: 'Electronics', icon: 'fa-solid fa-microchip' },
+                    { id: 'Ornaments', name: 'Ornaments', shortName: 'Ornaments', icon: 'fa-solid fa-gem' },
+                ],
+
+                products: [
+                    // PLANTS
+                    {
+                        id: 1,
+                        name: 'Monstera Deliciosa Swiss Cheese Plant',
+                        category: 'Plants',
+                        price: 699,
+                        originalPrice: 999,
+                        discount: 30,
+                        rating: 4.9,
+                        reviews: 214,
+                        badge: 'Bestseller',
+                        image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=600&q=80',
+                        description: 'Lush tropical Monstera Deliciosa potted in a breathable white ceramic planter. Thrives in indirect sunlight and elevates modern living rooms.',
+                        variants: ['6-inch White Ceramic Pot', '8-inch Self-Watering Pot']
+                    },
+                    {
+                        id: 2,
+                        name: 'Snake Plant (Sansevieria) NASA Air Purifier',
+                        category: 'Plants',
+                        price: 449,
+                        originalPrice: 649,
+                        discount: 31,
+                        rating: 4.8,
+                        reviews: 189,
+                        badge: 'Low Care',
+                        image: 'https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?auto=format&fit=crop&w=600&q=80',
+                        description: 'Virtually indestructible indoor air-purifying plant that converts CO2 into oxygen even at night. Ideal for bedrooms and work desks.',
+                        variants: ['Matte Blue Pot', 'Minimalist Terracotta']
+                    },
+                    {
+                        id: 3,
+                        name: 'Ficus Microcarpa Zen Bonsai Tree',
+                        category: 'Plants',
+                        price: 1199,
+                        originalPrice: 1599,
+                        discount: 25,
+                        rating: 4.9,
+                        reviews: 96,
+                        badge: 'Premium',
+                        image: 'https://images.unsplash.com/photo-1512428813834-c702c7702b78?auto=format&fit=crop&w=600&q=80',
+                        description: '5-year-old sculpted Ficus Bonsai planted in a glazed stoneware tray with river pebbles. Brings calm and prosperity to any space.',
+                        variants: ['Glazed Royal Blue Tray', 'Stone Grey Tray']
+                    },
+                    {
+                        id: 4,
+                        name: 'Peace Lily (Spathiphyllum) Flowering Plant',
+                        category: 'Plants',
+                        price: 549,
+                        originalPrice: 799,
+                        discount: 31,
+                        rating: 4.7,
+                        reviews: 142,
+                        badge: '',
+                        image: 'https://images.unsplash.com/photo-1593691509543-c55fb32d8de5?auto=format&fit=crop&w=600&q=80',
+                        description: 'Elegant glossy green foliage topped with serene white blooms. Naturally filters indoor toxins and signals when it needs watering.',
+                        variants: ['Standard Nursery + Blue Cover', 'Ceramic Pot']
+                    },
+
+                    // ELECTRONICS
+                    {
+                        id: 5,
+                        name: 'SonicPulse ANC Wireless Earbuds Pro',
+                        category: 'Electronics',
+                        price: 2499,
+                        originalPrice: 4499,
+                        discount: 44,
+                        rating: 4.8,
+                        reviews: 412,
+                        badge: 'Hot Deal',
+                        image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80',
+                        description: '42dB Hybrid Active Noise Cancellation, 38-hour total playtime with fast USB-C charging, quad-mic ENC calls, and IPX5 sweat resistance.',
+                        variants: ['Ocean Blue', 'Midnight Matte Black']
+                    },
+                    {
+                        id: 6,
+                        name: 'ChronoFit Ultra AMOLED Smart Watch',
+                        category: 'Electronics',
+                        price: 3299,
+                        originalPrice: 5499,
+                        discount: 40,
+                        rating: 4.9,
+                        reviews: 328,
+                        badge: 'Top Rated',
+                        image: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=600&q=80',
+                        description: '1.96" Always-On Retina AMOLED display, Bluetooth calling, 24/7 SpO2 & heart rate tracking, 100+ sports modes, and 10-day battery.',
+                        variants: ['Cobalt Blue Strap', 'Silver Milanese Loop']
+                    },
+                    {
+                        id: 7,
+                        name: 'BassWave 360 Portable Bluetooth Speaker',
+                        category: 'Electronics',
+                        price: 1799,
+                        originalPrice: 2799,
+                        discount: 36,
+                        rating: 4.7,
+                        reviews: 175,
+                        badge: '',
+                        image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80',
+                        description: '20W stereo punchy bass with dual passive radiators, IPX7 waterproof fabric shell, and TWS stereo pairing.',
+                        variants: ['Royal Navy', 'Slate Charcoal']
+                    },
+                    {
+                        id: 8,
+                        name: 'KeyCraft 75% RGB Mechanical Keyboard',
+                        category: 'Electronics',
+                        price: 3899,
+                        originalPrice: 5299,
+                        discount: 26,
+                        rating: 4.9,
+                        reviews: 154,
+                        badge: 'New',
+                        image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80',
+                        description: 'Hot-swappable tactile switches, tri-mode connectivity (Bluetooth 5.2 / 2.4GHz / Wired), PBT double-shot keycaps, and customizable RGB.',
+                        variants: ['Tactile Brown Switch', 'Linear Red Switch']
+                    },
+
+                    // ORNAMENTS
+                    {
+                        id: 9,
+                        name: '22K Gold-Plated Royal Peacock Jhumka Earrings',
+                        category: 'Ornaments',
+                        price: 1299,
+                        originalPrice: 2199,
+                        discount: 41,
+                        rating: 4.9,
+                        reviews: 276,
+                        badge: 'Festive Hit',
+                        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80',
+                        description: 'Intricately handcrafted traditional Jhumkas with 22K micron gold plating, Kundan stones, and pearl drops. Lightweight for all-day comfort.',
+                        variants: ['Antique Gold', 'Gold & Ruby Pearl']
+                    },
+                    {
+                        id: 10,
+                        name: '925 Sterling Silver Sapphire Halo Pendant',
+                        category: 'Ornaments',
+                        price: 1599,
+                        originalPrice: 2499,
+                        discount: 36,
+                        rating: 4.8,
+                        reviews: 193,
+                        badge: '925 Silver',
+                        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80',
+                        description: 'BIS Hallmarked 925 pure sterling silver chain and pendant featuring an ocean-blue cubic zirconia centerpiece with rhodium anti-tarnish finish.',
+                        variants: ['16-inch Chain', '18-inch Chain']
+                    },
+                    {
+                        id: 11,
+                        name: 'Handcrafted Heritage Temple Choker Necklace Set',
+                        category: 'Ornaments',
+                        price: 2699,
+                        originalPrice: 4299,
+                        discount: 37,
+                        rating: 4.9,
+                        reviews: 118,
+                        badge: 'Bridal Edit',
+                        image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80',
+                        description: 'South Indian temple-inspired heirloom choker set complete with matching studs and adjustable dori closure.',
+                        variants: ['Classic Temple Gold']
+                    },
+                    {
+                        id: 12,
+                        name: 'Crystal Aurora Rose-Gold Tennis Bracelet',
+                        category: 'Ornaments',
+                        price: 899,
+                        originalPrice: 1499,
+                        discount: 40,
+                        rating: 4.7,
+                        reviews: 164,
+                        badge: 'Gift Boxed',
+                        image: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=600&q=80',
+                        description: 'Dainty 18K rose-gold plated adjustable slider bracelet encrusted with AAA+ Swarovski-grade crystals. Arrives in a velvet gift box.',
+                        variants: ['Rose Gold', 'Platinum Silver']
+                    }
+                ],
+
+                cart: [],
+                wishlist: [],
+                orders: [],
+
+                init() {
+                    try {
+                        const savedCart = localStorage.getItem('sbgkart_cart');
+                        const savedWish = localStorage.getItem('sbgkart_wishlist');
+                        const savedOrders = localStorage.getItem('sbgkart_orders');
+                        if (savedCart) this.cart = JSON.parse(savedCart);
+                        if (savedWish) this.wishlist = JSON.parse(savedWish);
+                        if (savedOrders) this.orders = JSON.parse(savedOrders);
+                    } catch (e) {
+                        console.error('Storage load error:', e);
+                    }
+                },
+
+                saveState() {
+                    try {
+                        localStorage.setItem('sbgkart_cart', JSON.stringify(this.cart));
+                        localStorage.setItem('sbgkart_wishlist', JSON.stringify(this.wishlist));
+                        localStorage.setItem('sbgkart_orders', JSON.stringify(this.orders));
+                    } catch (e) {
+                        console.error('Storage save error:', e);
+                    }
+                },
+
+                get sectionTitle() {
+                    if (this.selectedCategory === 'All') return 'Trending on SBG KART';
+                    return this.selectedCategory + ' Collection';
+                },
+
+                get filteredProducts() {
+                    let list = this.products.filter(p => {
+                        const matchesCat = this.selectedCategory === 'All' || p.category === this.selectedCategory;
+                        const q = this.searchQuery.toLowerCase().trim();
+                        const matchesQuery = !q ||
+                            p.name.toLowerCase().includes(q) ||
+                            p.category.toLowerCase().includes(q) ||
+                            p.description.toLowerCase().includes(q);
+                        return matchesCat && matchesQuery;
+                    });
+
+                    if (this.sortBy === 'price-asc') {
+                        list = [...list].sort((a, b) => a.price - b.price);
+                    } else if (this.sortBy === 'price-desc') {
+                        list = [...list].sort((a, b) => b.price - a.price);
+                    } else if (this.sortBy === 'rating') {
+                        list = [...list].sort((a, b) => b.rating - a.rating);
+                    }
+                    return list;
+                },
+
+                get cartTotalCount() {
+                    return this.cart.reduce((sum, item) => sum + item.qty, 0);
+                },
+
+                get cartSubtotal() {
+                    return this.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                },
+
+                get discountAmount() {
+                    if (this.appliedPromo === 'SBG10') {
+                        return Math.round(this.cartSubtotal * 0.10);
+                    }
+                    return 0;
+                },
+
+                get shippingCost() {
+                    if (this.cartSubtotal === 0 || this.cartSubtotal >= 999) return 0;
+                    return 79;
+                },
+
+                get cartFinalTotal() {
+                    return Math.max(0, this.cartSubtotal - this.discountAmount + this.shippingCost);
+                },
+
+                addToCart(product, variant = null) {
+                    const chosenVariant = variant || (product.variants && product.variants[0]) || '';
+                    const cartKey = product.id + '-' + chosenVariant;
+                    const existing = this.cart.find(i => i.cartKey === cartKey);
+
+                    if (existing) {
+                        existing.qty += 1;
+                    } else {
+                        this.cart.push({
+                            cartKey,
+                            id: product.id,
+                            name: product.name,
+                            price: product.price,
+                            image: product.image,
+                            variant: chosenVariant,
+                            qty: 1
+                        });
+                    }
+                    this.saveState();
+                    this.showToast(`Added "${product.name}" to cart`);
+                },
+
+                updateQty(cartKey, delta) {
+                    const idx = this.cart.findIndex(i => i.cartKey === cartKey);
+                    if (idx === -1) return;
+                    this.cart[idx].qty += delta;
+                    if (this.cart[idx].qty <= 0) {
+                        this.cart.splice(idx, 1);
+                    }
+                    this.saveState();
+                },
+
+                removeFromCart(cartKey) {
+                    this.cart = this.cart.filter(i => i.cartKey !== cartKey);
+                    this.saveState();
+                    this.showToast('Item removed from cart');
+                },
+
+                isInWishlist(id) {
+                    return this.wishlist.some(w => w.id === id);
+                },
+
+                toggleWishlist(product) {
+                    if (this.isInWishlist(product.id)) {
+                        this.wishlist = this.wishlist.filter(w => w.id !== product.id);
+                        this.showToast('Removed from wishlist');
+                    } else {
+                        this.wishlist.push(product);
+                        this.showToast('Saved to wishlist');
+                    }
+                    this.saveState();
+                },
+
+                openQuickView(product) {
+                    this.quickViewProduct = product;
+                    this.selectedVariant = (product.variants && product.variants[0]) || '';
+                },
+
+                applyPromoCode(code) {
+                    const clean = (code || '').trim().toUpperCase();
+                    this.promoInput = clean;
+                    if (clean === 'SBG10') {
+                        this.appliedPromo = 'SBG10';
+                        this.showToast('Promo SBG10 applied! 10% savings unlocked.');
+                    } else {
+                        this.showToast('Invalid code. Try SBG10 for 10% off!');
+                    }
+                },
+
+                placeOrder() {
+                    if (this.cart.length === 0) return;
+                    const newOrder = {
+                        id: 'SBG' + Math.floor(100000 + Math.random() * 900000),
+                        itemsCount: this.cartTotalCount,
+                        total: this.cartFinalTotal,
+                        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                    };
+                    this.orders.unshift(newOrder);
+                    this.cart = [];
+                    this.appliedPromo = '';
+                    this.promoInput = '';
+                    this.saveState();
+                    this.isCartOpen = false;
+                    this.isAccountOpen = true;
+                    this.showToast(`Order #${newOrder.id} placed successfully!`);
+                },
+
+                resetFilters() {
+                    this.selectedCategory = 'All';
+                    this.searchQuery = '';
+                    this.sortBy = 'featured';
+                },
+
+                scrollToProducts() {
+                    const el = document.getElementById('products-section');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                },
+
+                showToast(msg) {
+                    this.toastMessage = msg;
+                    clearTimeout(this.toastTimeout);
+                    this.toastTimeout = setTimeout(() => {
+                        this.toastMessage = '';
+                    }, 2800);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
